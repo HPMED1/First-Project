@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Watchlist — Team Code Guide</title>
+<style>
+    :root{
+        --bg: #0f1424;
+        --panel: #171d33;
+        --panel2: #212644;
+        --border: #2d3557;
+        --accent: #442c97;
+        --accent-soft: #9b8cff;
+        --text: #e6e8f2;
+        --muted: #9aa0bd;
+        --code-bg: #0b0f1c;
+        --good: #6fcf97;
+        --warn: #f2c14e;
+    }
+    *{ box-sizing: border-box; }
+    html{ scroll-behavior: smooth; }
+    body{
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+        line-height: 1.6;
+    }
+    .wrap{ max-width: 1040px; margin: 0 auto; padding: 30px 22px 80px; }
+    header.hero{
+        background: linear-gradient(135deg, #1b2140, #101528 60%);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px 30px;
+        margin-bottom: 26px;
+    }
+    header.hero h1{ margin: 0 0 6px; font-size: 30px; letter-spacing: .3px; }
+    header.hero p{ margin: 0; color: var(--muted); }
+    .tag{
+        display: inline-block;
+        background: var(--accent);
+        color: #fff;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+    nav.toc{
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 22px;
+        margin-bottom: 34px;
+    }
+    nav.toc h2{ margin: 0 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+    nav.toc ol{ margin: 0; padding-left: 20px; columns: 2; column-gap: 40px; }
+    nav.toc li{ margin: 3px 0; }
+    nav.toc a{ color: var(--text); text-decoration: none; }
+    nav.toc a:hover{ color: var(--accent-soft); }
+    section{ margin-bottom: 46px; }
+    h2.sec{
+        font-size: 24px;
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 8px;
+        margin: 0 0 18px;
+    }
+    h3.sub{ font-size: 18px; margin: 30px 0 10px; color: #c8cdf0; }
+    h4.mini{ font-size: 15px; margin: 22px 0 6px; color: var(--accent-soft); text-transform: uppercase; letter-spacing: .8px; }
+    p{ margin: 8px 0; }
+    a{ color: var(--accent-soft); }
+    table{
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+        font-size: 14px;
+        background: var(--panel);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    th, td{ text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th{ background: #1d2440; color: #c8cdf0; font-size: 12px; text-transform: uppercase; letter-spacing: .7px; }
+    tr:last-child td{ border-bottom: none; }
+    code{
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 13px;
+        background: #1a2140;
+        color: #d7dbef;
+        padding: 1px 6px;
+        border-radius: 5px;
+    }
+    pre{
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin: 10px 0 16px;
+        line-height: 1.55;
+    }
+    pre code{ background: none; padding: 0; font-size: 13px; color: #d7dbef; }
+    .flow{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin: 16px 0;
+        font-size: 13px;
+    }
+    .flow .box{
+        background: var(--panel2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 12px;
+        text-align: center;
+        min-width: 110px;
+    }
+    .flow .box b{ display: block; font-size: 13px; }
+    .flow .box span{ color: var(--muted); font-size: 11px; }
+    .flow .arrow{ color: var(--accent-soft); font-size: 20px; line-height: 1; }
+    .flow .box.store{ border-color: var(--accent); background: #241d49; }
+    .callout{
+        border-left: 4px solid var(--warn);
+        background: #241f14;
+        padding: 10px 16px;
+        border-radius: 0 8px 8px 0;
+        margin: 14px 0;
+        font-size: 14px;
+    }
+    .callout.good{ border-color: var(--good); background: #12211a; }
+    .callout.note{ border-color: var(--accent-soft); background: #1a1830; }
+    .callout b{ display: block; margin-bottom: 2px; }
+    .pill{
+        display: inline-block;
+        font-size: 11px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+    .pill.js{ border-color: #f2c14e; color: #f2c14e; }
+    .pill.html{ border-color: #6fb1fc; color: #6fb1fc; }
+    .pill.css{ border-color: #d98cf2; color: #d98cf2; }
+    .pill.data{ border-color: #6fcf97; color: #6fcf97; }
+    ul.tight{ margin: 8px 0; padding-left: 22px; }
+    ul.tight li{ margin: 4px 0; }
+    .muted{ color: var(--muted); }
+    footer{ color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); padding-top: 16px; }
+    @media (max-width: 720px){
+        nav.toc ol{ columns: 1; }
+    }
+    @media print{
+        body{ background: #fff; color: #111; }
+        header.hero, nav.toc, .flow, table, .callout{ background: #fff; border-color: #bbb; }
+        pre{ background: #f4f4f4; border-color: #bbb; }
+        code{ background: #eee; color: #111; }
+        pre code{ color: #111; }
+        th{ background: #eee; color: #111; }
+        h2.sec{ border-color: #333; }
+        a{ color: #111; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+    <span class="tag">Internal · Team Only</span>
+    <h1>Movie Watchlist — Team Code Guide</h1>
+    <p>How the repo is wired, what every file does, and what every function does to what. No fluff, no “what is HTML”.</p>
+</header>
+
+<nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+        <li><a href="#file-map">File map</a></li>
+        <li><a href="#architecture">Architecture &amp; data flow</a></li>
+        <li><a href="#pages">Page-by-page walkthrough</a></li>
+        <li><a href="#code-main">Code deep dive: first_project.js</a></li>
+        <li><a href="#code-recommend">Code deep dive: recommend.js</a></li>
+        <li><a href="#code-mylist">Code deep dive: mylist.js</a></li>
+        <li><a href="#code-watch">Code deep dive: watch.html</a></li>
+        <li><a href="#gotchas">Cross-cutting notes &amp; quirks</a></li>
+    </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="file-map">
+    <h2 class="sec">1. File map</h2>
+    <p>Everything is static. No backend, no package manager, no build step. Open an HTML file and it runs.</p>
+
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Type</th>
+            <th>What it does</th>
+            <th>Loaded by</th>
+        </tr>
+        <tr>
+            <td><code>first_project.html</code></td>
+            <td><span class="pill html">HTML</span></td>
+            <td>Main watchlist page: header, stat cards, add-movie form, search/filter bar, movie grid, delete modal.</td>
+            <td>Entry point</td>
+        </tr>
+        <tr>
+            <td><code>first_project.css</code></td>
+            <td><span class="pill css">CSS</span></td>
+            <td>Single shared stylesheet for <b>every</b> page in the project.</td>
+            <td>all HTML pages</td>
+        </tr>
+        <tr>
+            <td><code>first_project.js</code></td>
+            <td><span class="pill js">JS</span></td>
+            <td>Main page logic: load/save watchlist, render cards, add/delete, favorites, watch button, search.</td>
+            <td><code>first_project.html</code></td>
+        </tr>
+        <tr>
+            <td><code>recommend.html</code></td>
+            <td><span class="pill html">HTML</span></td>
+            <td>Recommendation page: stats, genre/rating filters, “Surprise me”, results grid, toast.</td>
+            <td>linked from main page</td>
+        </tr>
+        <tr>
+            <td><code>recommend.js</code></td>
+            <td><span class="pill js">JS</span></td>
+            <td>Reads local Simkl snapshots, filters/maps them into movie objects, renders recommendation cards, writes picks into the watchlist.</td>
+            <td><code>recommend.html</code></td>
+        </tr>
+        <tr>
+            <td><code>mylist.html</code></td>
+            <td><span class="pill html">HTML</span></td>
+            <td>Read-only “My List” page with three sections: Watched, Favorites, Want to Watch.</td>
+            <td>linked from main page</td>
+        </tr>
+        <tr>
+            <td><code>mylist.js</code></td>
+            <td><span class="pill js">JS</span></td>
+            <td>Groups the saved movies by their flags and renders them into the three sections.</td>
+            <td><code>mylist.html</code></td>
+        </tr>
+        <tr>
+            <td><code>watch.html</code></td>
+            <td><span class="pill html">HTML</span></td>
+            <td>Full-screen iframe player. Reads <code>?id=</code> from the URL and loads that movie.</td>
+            <td>opened by the ▶ Watch button</td>
+        </tr>
+        <tr>
+            <td><code>data/*.js</code> (7 files)</td>
+            <td><span class="pill data">DATA</span></td>
+            <td>Frozen Simkl snapshots. Each file does one assignment: <code>window.SIMKL_ALL = [...];</code>, <code>window.SIMKL_TODAY = [...];</code>, etc. ~2 MB each.</td>
+            <td><code>recommend.html</code></td>
+        </tr>
+        <tr>
+            <td><code>README.md</code> + screenshot</td>
+            <td><span class="pill">MD</span></td>
+            <td>Repo title and a screenshot of the app.</td>
+            <td>GitHub</td>
+        </tr>
+    </table>
+
+    <div class="callout note">
+        <b>Run it</b>
+        Open <code>first_project.html</code> directly, or better serve the folder (<code>python -m http.server</code>, VS Code Live Server, …) so all pages share one origin and therefore one <code>localStorage</code>. The recommendation page needs the <code>data/</code> files next to it.
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="architecture">
+    <h2 class="sec">2. Architecture &amp; data flow</h2>
+
+    <p>The whole app is one shared “database”: the browser’s <code>localStorage</code>. Every page reads and writes the same objects, so state survives navigation and reloads, but lives only in that browser.</p>
+
+    <div class="flow">
+        <div class="box"><b>data/*.js</b><span>SIMKL arrays</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b>recommend.js</b><span>map + filter</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b>addToWatchlist()</b><span>dedupe + push</span></div>
+        <span class="arrow">→</span>
+        <div class="box store"><b>localStorage</b><span>"movies"</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b>first_project.js</b><span>render cards</span></div>
+        <span class="arrow">→</span>
+        <div class="box"><b>watch.html?id=…</b><span>iframe player</span></div>
+    </div>
+
+    <p><code>mylist.js</code> and the recommendation stats also read the same <code>"movies"</code> key, they just never write to it.</p>
+
+    <h3 class="sub">localStorage keys</h3>
+    <table>
+        <tr><th>Key</th><th>Shape</th><th>Written by</th><th>Read by</th></tr>
+        <tr>
+            <td><code>movies</code></td>
+            <td>Array of movie objects</td>
+            <td><code>first_project.js</code> (add, delete, watched, favorite, want-to-watch), <code>recommend.js</code> (add from recommendations)</td>
+            <td><code>first_project.js</code>, <code>mylist.js</code>, <code>recommend.js</code></td>
+        </tr>
+        <tr>
+            <td><code>dismissedRecs</code></td>
+            <td>Array of movie titles (strings)</td>
+            <td><code>recommend.js</code> (“Not interested”, “Unhide skipped”)</td>
+            <td><code>recommend.js</code></td>
+        </tr>
+    </table>
+
+    <h3 class="sub">The movie object</h3>
+    <p>One shape used everywhere. Not every field is always present on older entries.</p>
+    <table>
+        <tr><th>Field</th><th>Example</th><th>Type</th><th>Set by</th></tr>
+        <tr><td><code>Title</code></td><td><code>"The Odyssey"</code></td><td>string</td><td>add form / <code>simklItemToMovie()</code></td></tr>
+        <tr><td><code>Genre</code></td><td><code>"drama"</code></td><td>string (lowercase)</td><td>add form / <code>simklItemToMovie()</code></td></tr>
+        <tr><td><code>Year</code></td><td><code>"2026"</code></td><td>string</td><td>add form / <code>simklItemToMovie()</code></td></tr>
+        <tr><td><code>Rate</code></td><td><code>"4"</code></td><td><b>string</b> (not number!)</td><td>add form / <code>String(simklToStars(…))</code></td></tr>
+        <tr><td><code>Poster</code></td><td><code>"20/20233461737b3bf5ec"</code></td><td>string | null</td><td><code>simklItemToMovie()</code>; null for manual adds</td></tr>
+        <tr><td><code>tmdbId</code></td><td><code>"1368337"</code></td><td>string | null</td><td><code>simklItemToMovie()</code> from <code>item.ids.tmdb</code>; null for manual adds</td></tr>
+        <tr><td><code>watched</code></td><td><code>true</code></td><td>boolean</td><td>✔ watched button / ▶ Watch</td></tr>
+        <tr><td><code>favorite</code></td><td><code>true</code></td><td>boolean | undefined</td><td>❤️ button</td></tr>
+        <tr><td><code>wantToWatch</code></td><td><code>true</code></td><td>boolean | undefined</td><td>🍿 button</td></tr>
+    </table>
+
+    <div class="callout">
+        <b>Watch out</b>
+        <code>favorite</code>, <code>wantToWatch</code> and <code>tmdbId</code> may be missing on movies saved before those features existed. Every check is written as <code>=== true</code> or a truthiness check, so <code>undefined</code> behaves like <code>false</code> and nothing crashes.
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="pages">
+    <h2 class="sec">3. Page-by-page walkthrough</h2>
+
+    <h3 class="sub">first_project.html <span class="pill html">main page</span></h3>
+    <ul class="tight">
+        <li><b>Header</b> (<code>.container</code>): logo + title, a <code>mylist.html</code> link (<code>.my-list-link</code>), and a <code>recommend.html</code> link inside <code>.container2</code>.</li>
+        <li><b>Stat cards</b> (<code>.Cards</code>): three <code>.card</code> blocks whose bodies are <code>#card1</code>, <code>#card2</code>, <code>#card3</code> containing placeholder <code>&lt;h3&gt;</code>s (<code>#total</code>, <code>.watch</code>, <code>#avgrate</code>). JS overwrites the whole innerHTML of the containers.</li>
+        <li><b>Add form</b> (<code>#form1</code>): <code>#title</code>, <code>#genre</code>, <code>#year</code> (number, 1990–2026), <code>#rating</code>, submit <code>#btnn</code>, error span <code>#errortitle</code>.</li>
+        <li><b>Search bar</b> (<code>#form2</code>): <code>#searchtitle</code> (live text search), <code>#searchgenres</code>, <code>#searchrating</code>.</li>
+        <li><b>Movie grid</b> (<code>#filmms.films</code>): empty on load; <code>displaymovies()</code> fills it.</li>
+        <li><b>Delete modal</b> (<code>#confirmModal</code>): hidden overlay with <code>#cancelDelete</code> and <code>#confirmDelete</code>.</li>
+        <li><b>Script</b> <code>first_project.js</code> at the end of body → DOM is ready when it runs.</li>
+    </ul>
+
+    <h3 class="sub">recommend.html <span class="pill html">recommendations</span></h3>
+    <ul class="tight">
+        <li>Same header style; a “Back to my watchlist” link.</li>
+        <li>Stat cards with <code>#recCount</code>, <code>#listCount</code>, <code>#topGenre</code>.</li>
+        <li><b>Filter form</b> (<code>#recform</code>): <code>#recgenre</code>, <code>#recrating</code>, <code>#shuffle</code> (“Surprise me”), <code>#unhide</code> (“Unhide skipped”).</li>
+        <li><b>Results</b>: <code>#recommendations.films</code>. <b>Toast</b>: <code>#toast</code>.</li>
+        <li><b>Script order matters</b>: the seven <code>data/*.js</code> files load <i>before</i> <code>recommend.js</code>, because <code>recommend.js</code> reads <code>window.SIMKL_*</code> at startup.</li>
+    </ul>
+
+    <h3 class="sub">mylist.html <span class="pill html">my list</span></h3>
+    <ul class="tight">
+        <li>Header with a back link, then three <code>.films</code> containers: <code>#watchedMovies</code>, <code>#favoriteMovies</code>, <code>#wantMovies</code>.</li>
+        <li>Loads <code>mylist.js</code>, which fills the containers from the saved watchlist.</li>
+    </ul>
+
+    <h3 class="sub">watch.html <span class="pill html">player</span></h3>
+    <ul class="tight">
+        <li>Standalone page with its own tiny <code>&lt;style&gt;</code> (iframe fills the viewport).</li>
+        <li>One <code>&lt;iframe id="player"&gt;</code> pointing at the vidy.st player.</li>
+        <li>Inline script reads the <code>id</code> query parameter and rewrites the iframe URL.</li>
+    </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="code-main">
+    <h2 class="sec">4. Code deep dive: first_project.js</h2>
+
+    <h3 class="sub">4.1 State bootstrap (top of file)</h3>
+<pre><code>let movies = [];
+let savedmovies = JSON.parse(localStorage.getItem("movies"));
+if(savedmovies) { movies = savedmovies } else { movies = [] }</code></pre>
+    <ul class="tight">
+        <li><code>localStorage.getItem()</code> returns a string or <code>null</code>. <code>JSON.parse(null)</code> returns <code>null</code>, so a first visit lands in the <code>else</code> branch.</li>
+        <li><code>movies</code> is the in-memory source of truth for the whole page. Every mutation is followed by <code>localStorage.setItem("movies", JSON.stringify(movies))</code>.</li>
+        <li>There is no <code>try/catch</code> here: if the stored JSON is corrupted, this line throws and the entire script dies. (<code>recommend.js</code> guards this; this file does not.)</li>
+    </ul>
+
+    <h3 class="sub">4.2 DOM cache</h3>
+    <p>Lines ~10–29 grab every element once with <code>getElementById()</code> and keep references. A few of them (<code>Button</code>, <code>Film1</code>, <code>totalmovies</code>, <code>avgrate</code>) are never used afterwards — harmless leftovers. The important ones are <code>cardone/cardtwo/cardthree</code> (stat card bodies), <code>Films</code> (grid), the form inputs and the modal buttons.</p>
+
+    <h3 class="sub">4.3 posterUrl(posterPath, size)</h3>
+    <p>Turns a Simkl poster hash into a real image URL through the wsrv.nl image proxy:</p>
+<pre><code>return `https://wsrv.nl/?url=https://simkl.in/posters/${posterPath}${size}.webp&amp;q=90`;</code></pre>
+    <p>If <code>posterPath</code> is missing it returns the “no picture” placeholder. The same function is copy-pasted into <code>recommend.js</code> and <code>mylist.js</code>.</p>
+
+    <h3 class="sub">4.4 updates()</h3>
+<pre><code>cardone.innerHTML = movies.length;
+let watch = movies.filter(movie =&gt; movie.watched === true);
+cardtwo.innerHTML = watch.length;
+// average of Number(Movie.Rate) over all movies, or 0</code></pre>
+    <ul class="tight">
+        <li>Total = <code>movies.length</code>; Watched = count of <code>watched === true</code>; Average = sum of <code>Number(Rate)</code> ÷ count (unrounded, can show <code>3.6666…</code>).</li>
+        <li>It writes into the card containers with <code>innerHTML</code>, which destroys the placeholder <code>&lt;h3&gt;</code>s that were inside them. That is why the HTML placeholders are only placeholders.</li>
+        <li>It reads the full <code>movies</code> array, not the filtered view, so stats are always global.</li>
+    </ul>
+
+    <h3 class="sub">4.5 displaymovies(arr)</h3>
+    <p>The renderer. It clears the grid (<code>Films.innerHTML = ""</code>) and rebuilds every card from <code>arr</code>:</p>
+    <ul class="tight">
+        <li><b>Poster</b>: <code>img.poster</code>, <code>src = posterUrl(Movie.Poster)</code>, <code>alt</code> = title, lazy loading, and an <code>error</code> listener that swaps in the placeholder if the image 404s.</li>
+        <li><b>Text rows</b>: four <code>&lt;p&gt;</code> for Title, Genre, Year, Rate.</li>
+        <li><b>Buttons</b>: <code>btn1</code> watched, <code>btn2</code> delete, <code>btn3</code> favorite, <code>btn4</code> want-to-watch, <code>btn5</code> ▶ Watch. <code>btn5</code> is only appended if <code>Movie.tmdbId</code> is truthy (manual movies have none).</li>
+        <li><b>Closures</b>: each card’s listeners capture that card’s <code>Movie</code> object and <code>card</code> element. Because <code>Movie</code> is a reference into the <code>movies</code> array, mutating it (<code>Movie.watched = true</code>) mutates the array entry directly, and the next <code>JSON.stringify(movies)</code> persists it.</li>
+        <li><b>Important</b>: <code>arr</code> may be a filtered copy, but the elements are the same objects as in <code>movies</code>.</li>
+    </ul>
+
+<h4 class="mini">Button behaviours</h4>
+    <table>
+        <tr><th>Button</th><th>What it does</th><th>Re-renders?</th></tr>
+        <tr><td>✔ Mark as watched (btn1)</td><td><code>Movie.watched = true</code>, saves, relabels to green “Watched”.</td><td>No → stat cards stay stale until the next add/delete/reload.</td></tr>
+        <tr><td>Delete (btn2)</td><td>Opens the modal. Confirm: removes the card, filters <code>movies</code> by <code>Title</code>, saves, hides modal, calls <code>updates()</code>.</td><td>Yes (stats only; the card is removed manually).</td></tr>
+        <tr><td>❤️ Favorite (btn3)</td><td>Flips <code>Movie.favorite</code>, relabels, saves.</td><td>No.</td></tr>
+        <tr><td>🍿 Want to Watch (btn4)</td><td>Flips <code>Movie.wantToWatch</code>, relabels, saves.</td><td>No.</td></tr>
+        <tr><td>▶ Watch (btn5)</td><td><code>Movie.watched = true</code>, saves, then <code>window.location.href = "watch.html?id=" + Movie.tmdbId</code>.</td><td>Navigates away.</td></tr>
+    </table>
+
+<h4 class="mini">Delete modal flow</h4>
+<pre><code>btn2.addEventListener("click", function() {
+    modal.classList.add("show");
+    confirmDelete.onclick = function() {
+        card.remove();
+        movies = movies.filter(item =&gt; item.Title != Movie.Title);
+        localStorage.setItem("movies", JSON.stringify(movies));
+        modal.classList.remove("show");
+        updates();
+    };
+    cancelDelete.onclick = function() { modal.classList.remove("show"); };
+});</code></pre>
+    <ul class="tight">
+        <li>The modal is shown by toggling the <code>.show</code> class (CSS switches <code>display</code>).</li>
+        <li><code>onclick =</code> (not <code>addEventListener</code>) replaces any previous handler, so only the current card’s closure is active. Safe because the overlay blocks clicks on other cards while open.</li>
+        <li>Deletion matches by <strong>Title</strong>, so any duplicate title would be deleted too. Duplicates are prevented at add time in both pages.</li>
+    </ul>
+
+    <h3 class="sub">4.6 Add form submit</h3>
+    <ul class="tight">
+        <li><code>event.preventDefault()</code> stops the normal form navigation.</li>
+        <li>Validation: title <code>&lt; 2</code> characters → error text in <code>#errortitle</code> and <code>return</code>; duplicate title (case-insensitive <code>some()</code>) → error and <code>return</code>.</li>
+        <li>Builds <code>newmovie</code> with defaults (<code>Poster: null</code>, <code>tmdbId: null</code>, flags <code>false</code>), pushes it, calls <code>updates()</code>, saves, and re-renders everything with <code>displaymovies(movies)</code>.</li>
+        <li>Quirk: the error message is never cleared on success, and the form fields are not reset after adding.</li>
+    </ul>
+
+    <h3 class="sub">4.7 Search / filters</h3>
+    <ul class="tight">
+        <li><code>#searchtitle</code> on <code>input</code>: case-insensitive <code>includes()</code> on Title, then <code>displaymovies(filtered)</code>. Empty input matches everything.</li>
+        <li><code>#searchgenres</code> on <code>change</code>: exact <code>Genre === value</code>.</li>
+        <li><code>#searchrating</code> on <code>change</code>: exact <code>Rate === value</code> (string compare). It means “rating equals 4”, not “4 or more”.</li>
+        <li>Each handler filters the <strong>full</strong> <code>movies</code> array, not the previous result → filters do not combine; the last action wins. Stats cards are not recalculated.</li>
+    </ul>
+
+    <h3 class="sub">4.8 init</h3>
+    <p><code>displaymovies(movies); updates();</code> — first paint from stored data.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="code-recommend">
+    <h2 class="sec">5. Code deep dive: recommend.js</h2>
+
+    <h3 class="sub">5.1 Constants &amp; snapshots</h3>
+    <ul class="tight">
+        <li><code>STORAGE_KEY = "movies"</code> and <code>DISMISSED_KEY = "dismissedRecs"</code> — same storage contract as the main page.</li>
+        <li><code>LOCAL</code> collects <code>window.SIMKL_*</code> into one object with <code>|| []</code> fallbacks, so a missing data file degrades to an empty list instead of crashing.</li>
+    </ul>
+
+    <h3 class="sub">5.2 pickSource({ genre, surprise })</h3>
+    <ul class="tight">
+        <li>“Surprise me” → the <code>today</code> snapshot (trending today).</li>
+        <li>Genre chosen → that genre’s snapshot if it exists.</li>
+        <li>Otherwise → the big <code>all</code> list, which gets filtered client-side later.</li>
+    </ul>
+
+    <h3 class="sub">5.3 simklToStars(rating10)</h3>
+    <p>Converts Simkl’s 10-point rating to your 5-star scale: <code>Math.round(rating / 2)</code> clamped to 1–5, or 0 when there is no rating.</p>
+
+    <h3 class="sub">5.4 simklItemToMovie(item, wantedGenre)</h3>
+    <ul class="tight">
+        <li>Lowercases <code>item.genres</code> and keeps only the known five genres. If the user asked for a genre the movie actually has, use it; otherwise the first known one; default <code>"drama"</code>.</li>
+        <li>Rating priority: <code>ratings.simkl</code> → <code>ratings.imdb</code> → <code>ratings.tmdb</code> → 0.</li>
+        <li>Returns the watchlist shape, including the hidden <code>tmdbId</code>:
+<pre><code>tmdbId: (item.ids &amp;&amp; item.ids.tmdb) ? String(item.ids.tmdb) : null,</code></pre>
+        This id is what later becomes the iframe URL in <code>watch.html</code>.</li>
+        <li>Only sets <code>watched: false</code>; <code>favorite</code>/<code>wantToWatch</code> simply don’t exist yet (undefined = false everywhere).</li>
+    </ul>
+
+    <h3 class="sub">5.5 Storage helpers</h3>
+    <ul class="tight">
+        <li><code>loadMovies()</code>: parses <code>"movies"</code> inside <code>try/catch</code>, returns an array or <code>[]</code>.</li>
+        <li><code>saveMovies(list)</code>: stringifies and writes.</li>
+        <li><code>addToWatchlist(movie)</code>: re-checks the list, refuses duplicates by lowercase title (returns <code>false</code>), otherwise pushes a normalized copy (strings for Year/Rate, <code>tmdbId</code> kept) and returns <code>true</code>.</li>
+        <li><code>loadDismissed()</code>: same guarded parse for <code>"dismissedRecs"</code>.</li>
+        <li><code>dismissed</code> is a <code>Set</code> for O(1) lookups; it is persisted as a plain array via <code>[...dismissed]</code>.</li>
+    </ul>
+
+    <h3 class="sub">5.6 Helpers</h3>
+    <ul class="tight">
+        <li><code>posterUrl()</code> — third copy of the same function.</li>
+        <li><code>genreLabel()</code> — capitalizes a genre string for display.</li>
+        <li><code>genreCounts(list)</code> — <code>{ genre: count }</code> map used for the “top genre” stat.</li>
+        <li><code>showToast(message)</code> — sets the text, adds <code>.show</code>, and removes it after 2400 ms. The timer is stored as a property on the function itself (<code>showToast.timer</code>) so consecutive toasts reset instead of stacking.</li>
+    </ul>
+
+    <h3 class="sub">5.7 getRecommendations({ genre, minStars, surprise })</h3>
+<pre><code>const inList = new Set(list.map(m =&gt; String(m.Title).toLowerCase()));
+const mapped = source
+    .map(item =&gt; simklItemToMovie(item, genre))
+    .filter(movie =&gt; {
+        if (!movie.Title) return false;
+        if (inList.has(movie.Title.toLowerCase())) return false;
+        if (dismissed.has(movie.Title)) return false;
+        if (minStars &gt; 0 &amp;&amp; Number(movie.Rate) &lt; minStars) return false;
+        if (genre &amp;&amp; movie.Genre !== genre) return false;
+        return true;
+    });</code></pre>
+    <ul class="tight">
+        <li>Excludes anything already in the watchlist (case-insensitive Set) and anything dismissed (exact title match).</li>
+        <li>Applies the min-star filter numerically even though <code>Rate</code> is stored as a string (<code>Number(movie.Rate)</code>).</li>
+        <li>If the source list is empty → returns <code>{ picks: [], empty: "data" }</code>, which the renderer turns into the “no local data” message.</li>
+        <li>“Surprise” shuffles with Fisher–Yates before slicing the first 14 picks.</li>
+    </ul>
+
+    <h3 class="sub">5.8 buildCard(movie)</h3>
+    <ul class="tight">
+        <li>Builds a <code>.rec-card</code>: poster, title, “Genre · Year”, star row (<code>★</code> × Rate + <code>☆</code> × remainder), a “From Simkl trending” reason line, and two buttons.</li>
+        <li><b>Add to watchlist</b>: disabled up-front if the title is already saved. On click, <code>addToWatchlist()</code> → on success, toast + <code>refreshStats()</code>; on failure, toast “Already in your watchlist”.</li>
+        <li><b>Not interested</b>: adds the title to <code>dismissed</code>, persists the array, removes the card, and recounts cards straight from the DOM.</li>
+    </ul>
+
+    <h3 class="sub">5.9 renderPicks() / refreshStats() / render()</h3>
+    <ul class="tight">
+        <li><code>renderPicks()</code> clears the grid, shows an empty state (different text for “no data” vs “no matches”), otherwise appends one card per pick and updates <code>#recCount</code>.</li>
+        <li><code>refreshStats()</code> recomputes “In My Watchlist” and “Your Top Genre” from <code>loadMovies()</code> (most frequent genre; ties keep the first encountered).</li>
+        <li><code>render(surprise)</code> reads the two selects (<code>Number(...) || 0</code> for min stars), runs the pipeline, and refreshes stats.</li>
+    </ul>
+
+    <h3 class="sub">5.10 Events &amp; first paint</h3>
+    <p>Genre/rating <code>change</code> → <code>render(false)</code>; “Surprise me” → <code>render(true)</code>; “Unhide skipped” resets the Set, deletes the storage key, toasts, re-renders. The file ends with <code>render(false)</code> so the page is populated on load.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="code-mylist">
+    <h2 class="sec">6. Code deep dive: mylist.js</h2>
+    <ul class="tight">
+        <li><code>let movies = JSON.parse(localStorage.getItem("movies")) || [];</code> — one-liner read, defaulting to an empty array (no try/catch; corrupted storage would throw).</li>
+        <li><code>posterUrl()</code> is duplicated again; <code>displayMovie(movie, container)</code> builds one <code>.film1</code> card (poster with ternary fallback, title, genre, year) and appends it to the given container.</li>
+        <li>The final loop routes each movie by its flags:
+<pre><code>if (movie.watched === true)     displayMovie(movie, watchedMovies);
+if (movie.favorite === true)    displayMovie(movie, favoriteMovies);
+if (movie.wantToWatch === true) displayMovie(movie, wantMovies);</code></pre>
+        The three <code>if</code>s are independent → one movie can appear in several sections at once.</li>
+        <li>Read-only page: it snapshots storage on load and never writes. Changes made in another tab only appear after a refresh.</li>
+    </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="code-watch">
+    <h2 class="sec">7. Code deep dive: watch.html</h2>
+<pre><code>let movieId = new URLSearchParams(window.location.search).get("id");
+if (movieId) {
+    document.getElementById("player").src =
+        "https://www.vidy.st/movie/" + movieId + "?color=DC2626";
+}</code></pre>
+    <ul class="tight">
+        <li><code>URLSearchParams</code> parses <code>watch.html?id=1368337</code> → <code>"1368337"</code>.</li>
+        <li>The iframe keeps its default test src when no id is given, otherwise the URL is rebuilt with the id. The id is the TMDB id stored in <code>tmdbId</code> when the movie was added from the recommendation page.</li>
+        <li>The iframe is cross-origin: the page controls the URL, not the player’s content.</li>
+    </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="gotchas">
+    <h2 class="sec">8. Cross-cutting notes &amp; quirks</h2>
+
+    <h3 class="sub">Things to know before touching the code</h3>
+    <ul class="tight">
+        <li><b>Duplicated helpers</b>: <code>posterUrl()</code> exists three times (<code>first_project.js</code>, <code>recommend.js</code>, <code>mylist.js</code>). Changing the proxy URL means changing all three.</li>
+        <li><b>Rate is a string</b> everywhere. Numeric use needs <code>Number(...)</code> (the average and the star filter do this).</li>
+        <li><b>localStorage is per browser and per origin.</b> Different machines or browsers start empty. Serving the folder over HTTP (not <code>file://</code>) guarantees every page shares the same storage.</li>
+        <li><b>Filters don’t stack</b> on the main page: each search control filters the full list independently.</li>
+        <li><b>Stats can be stale</b>: only <code>updates()</code> refreshes them, and it runs on load, add, delete and watchlist-page init. Toggling watched/favorite/want-to-watch doesn’t call it.</li>
+        <li><b>Rendering is full re-render</b>: <code>displaymovies()</code> wipes and rebuilds the grid, so all listeners are recreated each time. It’s simple but means no partial updates.</li>
+        <li><b>Delete matches by Title</b>, not by object identity.</li>
+        <li><b>No backend / no sync</b>: everything is client-side; two people can’t share a watchlist.</li>
+        <li><b>Network needed</b>: posters go through wsrv.nl, the player is vidy.st. Offline, you get placeholders / an empty player area.</li>
+        <li><b><code>data/</code> is ~14 MB</b> across seven files. Only <code>recommend.html</code> needs them; the rest of the app works without them.</li>
+    </ul>
+
+    <div class="callout good">
+        <b>Rule of thumb for new features</b>
+        If it touches the watchlist data, go through <code>movies</code> + <code>localStorage.setItem("movies", ...)</code> in the page’s JS, and keep the movie object shape in mind. If it’s a display-only change, it is probably just <code>displaymovies()</code> / <code>buildCard()</code> / <code>displayMovie()</code>.
+    </div>
+</section>
+
+<footer>
+    Movie Watchlist team guide · internal document · generated from the current repo state.
+</footer>
+
+</div>
+</body>
+</html>

@@ -59,6 +59,7 @@ function simklItemToMovie(item, wantedGenre) {
     Year: item.year || "—",
     Rate: String(simklToStars(rating)),
     Poster: item.poster || null,
+    tmdbId: (item.ids && item.ids.tmdb) ? String(item.ids.tmdb) : null,
     watched: false
   };
 }
@@ -83,6 +84,7 @@ function addToWatchlist(movie) {
     Year: String(movie.Year),
     Rate: String(movie.Rate),
     Poster:  movie.Poster || null,
+    tmdbId: movie.tmdbId || null,
     watched: false
   });
   saveMovies(list);

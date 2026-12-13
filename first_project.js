@@ -20,11 +20,13 @@ let totalmovies = document.getElementById("total");
 let cardone = document.getElementById("card1");
 let avgrate = document.getElementById("avgrate");
 let cardthree = document.getElementById("card3");
-let watch = document.getElementById("watch");
 let cardtwo = document.getElementById("card2");
 let searchtitle = document.getElementById("searchtitle");
 let searchgenere = document.getElementById("searchgenres");
 let searchrating = document.getElementById("searchrating");
+let modal = document.getElementById("confirmModal");
+let confirmDelete = document.getElementById("confirmDelete");
+let cancelDelete = document.getElementById("cancelDelete");
 
 function posterUrl(posterPath, size = "_m") {
     if (!posterPath) {
@@ -93,6 +95,22 @@ function displaymovies(arr) {
 
      let btn2 = document.createElement("button")
      btn2.textContent = "Delete";
+     let btn3 = document.createElement("button");
+     btn3.textContent = "❤️ Favorite";
+
+     if (Movie.favorite === true) {
+     btn3.textContent = "❤️ Added to Favorites";
+    }
+
+let btn4 = document.createElement("button");
+btn4.textContent = "🍿 Want to Watch";
+
+if (Movie.wantToWatch === true) {
+    btn4.textContent = "✓ Want to Watch";
+}
+
+let btn5 = document.createElement("button");
+btn5.textContent = "▶ Watch";
 
      card.appendChild(title1);
      card.appendChild(genre1);
@@ -100,6 +118,11 @@ function displaymovies(arr) {
      card.appendChild(rate1);
      card.appendChild(btn1);
      card.appendChild(btn2);
+     card.appendChild(btn3);
+     card.appendChild(btn4);
+     if (Movie.tmdbId) {
+         card.appendChild(btn5);
+     }
      Films.appendChild(card);
 
     btn1.addEventListener("click" , function() {
@@ -110,23 +133,47 @@ function displaymovies(arr) {
     });
 
     btn2.addEventListener("click",function() {
-    let element = confirm("Are you sure?");
+    modal.classList.add("show");
 
-    if(element) 
-    {
+    confirmDelete.onclick = function() {
       card.remove();
-      alert("Movie is deleted");
       movies = movies.filter(function(item) {
         return item.Title != Movie.Title;
       });
       localStorage.setItem("movies", JSON.stringify(movies));
-    }
-    else
-    {
-      alert("Movie is not deleted");
-    }
-    updates();
+      modal.classList.remove("show");
+      updates();
+    };
+
+    cancelDelete.onclick = function() {
+      modal.classList.remove("show");
+    };
     });
+    btn3.addEventListener("click", function() {
+    Movie.favorite = !Movie.favorite;
+
+    btn3.textContent = Movie.favorite
+        ? "❤️ Added to Favorites"
+        : "❤️ Favorite";
+
+    localStorage.setItem("movies", JSON.stringify(movies));
+});
+
+btn4.addEventListener("click", function() {
+    Movie.wantToWatch = !Movie.wantToWatch;
+
+    btn4.textContent = Movie.wantToWatch
+        ? "✓ Want to Watch"
+        : "🍿 Want to Watch";
+
+    localStorage.setItem("movies", JSON.stringify(movies));
+});
+
+btn5.addEventListener("click", function() {
+    Movie.watched = true;
+    localStorage.setItem("movies", JSON.stringify(movies));
+    window.location.href = "watch.html?id=" + Movie.tmdbId;
+});
  });
 }
 
@@ -159,7 +206,10 @@ form.addEventListener("submit" , (event) => {
         Year : movieyear,
         Rate : movierate,
         Poster : null,
+        tmdbId : null,
         watched : false,
+        favorite : false,
+        wantToWatch : false
     };
     movies.push(newmovie);
     updates();
